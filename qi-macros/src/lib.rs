@@ -1,6 +1,7 @@
 #![allow(clippy::wrong_self_convention)]
 mod module;
 mod object;
+mod proxies;
 mod value;
 
 use proc_macro::TokenStream;
@@ -44,6 +45,20 @@ pub fn proc_macro_derive_from_value(input: TokenStream) -> TokenStream {
     value::derive_impl(value::Trait::FromValue, input)
         .unwrap_or_else(Error::into_compile_error)
         .into()
+}
+
+/// Typed proxies to services, generated from their qilang interfaces (`.idl.qi`).
+///
+/// `qi::proxies!("dir", Service, ...)` reads `<dir>/<Service>.idl.qi`; the form with
+/// `versions { "feature" => "dir", ... }` (and an optional `services { ... }`) reads one directory
+/// per version of the services, each under a Cargo feature of the calling crate, and builds the
+/// methods the selected versions share. Directories are relative to the calling crate's
+/// `Cargo.toml`. A method named as an item of the proxy (`connect`, `transport`...) gets a
+/// trailing underscore (`connect_`). See `qi::proxy`.
+#[proc_macro]
+pub fn proxies(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as proxies::Input);
+    proxies::expand(input).unwrap_or_else(Error::into_compile_error).into()
 }
 
 /// Declares the interface of an object type.

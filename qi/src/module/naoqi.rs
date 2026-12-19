@@ -54,6 +54,10 @@
 
 #![allow(unsafe_code)]
 
+mod in_process;
+pub use in_process::{InProcess, LocalMethod, LocalObject};
+pub(crate) use in_process::{attach, detach};
+
 use crate::{Error, Result};
 use std::{
     ffi::{c_char, c_int, c_void, CStr, CString},
@@ -529,6 +533,14 @@ impl ErrorBuffer {
 
     fn len(&self) -> usize {
         self.0.len()
+    }
+
+    /// The message written to it.
+    #[cfg_attr(not(feature = "naoqi-in-process"), allow(dead_code))]
+    fn text(&self) -> String {
+        CStr::from_bytes_until_nul(&self.0)
+            .map(|text| text.to_string_lossy().into_owned())
+            .unwrap_or_default()
     }
 
     fn into_error(self, call: &str) -> Error {

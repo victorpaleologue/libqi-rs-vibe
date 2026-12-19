@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "qi",
+  "qi-idl",
   "qi-macros",
   "tests-macros",
   "examples/rust-module",

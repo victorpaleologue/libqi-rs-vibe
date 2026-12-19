@@ -70,6 +70,10 @@ module-cpp = ["module", "dep:cc"]
 # The DCM plugins of modules (`#[qi::dcm]`): their `ALModule` in NAOqi, built against the C++ SDK
 # of NAOqi named by the `QI_MODULE_NAOQI_SDK` environment variable.
 module-naoqi = ["module", "dep:cc"]
+# Calls to NAOqi's modules in their own process, through their libqi objects, with no serialization
+# (`qi::module::naoqi::InProcess`, and the `InProcess` transport of `qi::proxy`): built against the
+# libqi of the NAOqi SDK (`qitype`, NAOqi 2.1), linked with `qitype` and `qi`.
+naoqi-in-process = ["module-naoqi"]
 # The `qi-launch` command: the counterpart of `qilaunch`, loading modules as services.
 launch = [
   "module",

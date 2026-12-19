@@ -1,0 +1,10 @@
+// A test fixture: some methods of NAOqi's memory, as naoqi-sim serves them.
+package naoqi
+
+interface ALMemory
+  fn getData(key: str) -> any
+  fn insertData(key: str, value: str)
+  fn insertData(key: str, value: int32)
+  fn insertData(key: str, value: float32)
+  fn insertData(key: str, data: any)
+end

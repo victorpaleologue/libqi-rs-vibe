@@ -58,6 +58,7 @@ pub mod naoqi_sim;
 pub mod node;
 pub mod object;
 pub mod property;
+pub mod proxy;
 pub mod service;
 pub mod service_directory;
 pub(crate) mod session;
@@ -82,6 +83,6 @@ pub use async_trait::async_trait;
 pub use messaging::Address;
 #[cfg(feature = "module")]
 pub use qi_macros::module;
-pub use qi_macros::{object, FromValue, IntoValue, Reflect, ToValue, Valuable};
+pub use qi_macros::{object, proxies, FromValue, IntoValue, Reflect, ToValue, Valuable};
 
 pub type Result<T> = std::result::Result<T, Error>;
