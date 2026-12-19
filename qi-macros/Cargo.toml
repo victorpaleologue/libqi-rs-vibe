@@ -19,6 +19,7 @@ name = "qi_macros"
 proc-macro = true
 
 [dependencies]
+qi-idl = { package = "libqi-idl-vibe", path = "../qi-idl", version = "1.1.0" }
 quote = "1.0.42"
 syn = { workspace = true }
 proc-macro2 = "1.0.103"

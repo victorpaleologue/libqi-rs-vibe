@@ -279,3 +279,42 @@ extern "C" int qi_rs_naoqi_create(void* broker, const char* name, const QiRsNaoq
   pendingPlugin() = 0;
   return -1;
 }
+
+// The broker of the NAOqi process this library was loaded in, attached at `_createModule`: the
+// calls in place (`cpp/naoqi_in_process.cpp`, and the libraries built on this one) find NAOqi's
+// modules through it.
+namespace {
+boost::mutex& brokerMutex() {
+  static boost::mutex* mutex = new boost::mutex;
+  return *mutex;
+}
+// Never destroyed: the library is pinned in memory, and NAOqi destroys its broker itself.
+boost::shared_ptr<AL::ALBroker>*& attachedBroker() {
+  static boost::shared_ptr<AL::ALBroker>* broker = 0;
+  return broker;
+}
+}  // namespace
+
+extern "C" void qi_rs_naoqi_attach(void* broker) {
+  boost::mutex::scoped_lock lock(brokerMutex());
+  if (!attachedBroker())
+    attachedBroker() = new boost::shared_ptr<AL::ALBroker>(
+        *static_cast<boost::shared_ptr<AL::ALBroker>*>(broker));
+}
+
+// Forgets the broker, at `_closeModule`: later calls fail.
+extern "C" void qi_rs_naoqi_detach() {
+  boost::mutex::scoped_lock lock(brokerMutex());
+  attachedBroker() = 0;  // leaked on purpose: see attachedBroker
+}
+
+// A copy of the attached broker (a new `boost::shared_ptr<AL::ALBroker>*` to delete with
+// `qi_rs_naoqi_broker_release`), or null when none is attached.
+extern "C" void* qi_rs_naoqi_broker() {
+  boost::mutex::scoped_lock lock(brokerMutex());
+  return attachedBroker() ? new boost::shared_ptr<AL::ALBroker>(*attachedBroker()) : 0;
+}
+
+extern "C" void qi_rs_naoqi_broker_release(void* broker) {
+  delete static_cast<boost::shared_ptr<AL::ALBroker>*>(broker);
+}

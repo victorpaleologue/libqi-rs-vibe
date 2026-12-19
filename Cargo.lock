@@ -854,11 +854,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "libqi-idl-vibe"
+version = "1.1.0"
+
+[[package]]
 name = "libqi-macros-vibe"
 version = "1.1.0"
 dependencies = [
  "assert_matches",
  "convert_case",
+ "libqi-idl-vibe",
  "pretty_assertions",
  "proc-macro2",
  "quote",

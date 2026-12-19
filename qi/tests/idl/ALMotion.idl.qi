@@ -1,0 +1,6 @@
+// A test fixture: a method of NAOqi's motion, as naoqi-sim serves it.
+package naoqi
+
+interface ALMotion
+  fn getAngles(names: any, useSensors: bool) -> Vec<float32>
+end

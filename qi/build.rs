@@ -166,7 +166,8 @@ mod bridge {
 
     #[cfg(feature = "module-naoqi")]
     pub(super) fn build_naoqi() {
-        let Settings { sdk, build, libs } = settings(
+        #[allow(unused_mut)]
+        let Settings { sdk, mut build, libs } = settings(
             "QI_MODULE_NAOQI",
             "cpp/naoqi_shim.cpp",
             "the feature `module-naoqi` builds the DCM plugins of modules against the C++ SDK of \
@@ -178,7 +179,23 @@ mod bridge {
                 sdk.display()
             );
         }
+        #[cfg(feature = "naoqi-in-process")]
+        {
+            if !sdk.join("include/qitype/anyobject.hpp").is_file() {
+                panic!(
+                    "the feature `naoqi-in-process` needs the libqi 2.1 of NAOqi's SDK \
+                     (qitype/anyobject.hpp), not in {}",
+                    sdk.join("include").display()
+                );
+            }
+            println!("cargo:rerun-if-changed=cpp/naoqi_in_process.cpp");
+            build.file("cpp/naoqi_in_process.cpp");
+        }
         build.compile("qi_naoqi_shim");
-        link(&sdk, &["alcommon", "alproxies", "alvalue", "alerror"], libs);
+        let mut defaults = vec!["alcommon", "alproxies", "alvalue", "alerror"];
+        if cfg!(feature = "naoqi-in-process") {
+            defaults.extend(["qitype", "qi"]);
+        }
+        link(&sdk, &defaults, libs);
     }
 }

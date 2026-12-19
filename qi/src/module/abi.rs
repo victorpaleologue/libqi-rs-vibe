@@ -122,6 +122,8 @@ pub unsafe fn start(module: &'static ModuleDef, out: *mut c_char, out_len: usize
 #[doc(hidden)]
 pub fn create_module(module: &'static ModuleDef, broker: *mut c_void) -> c_int {
     let create = || {
+        // First: the services and plugins may call NAOqi in place from their start.
+        super::naoqi::attach(broker);
         module.autoload();
         if !module.dcm_plugins.is_empty() {
             super::naoqi::create(module.dcm_plugins, broker);
@@ -136,7 +138,11 @@ pub fn create_module(module: &'static ModuleDef, broker: *mut c_void) -> c_int {
 /// The implementation of `_closeModule`.
 #[doc(hidden)]
 pub fn close_module(module: &'static ModuleDef) -> c_int {
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| module.close())) {
+    let close = || {
+        module.close();
+        super::naoqi::detach();
+    };
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(close)) {
         Ok(()) => 0,
         Err(_) => -1,
     }

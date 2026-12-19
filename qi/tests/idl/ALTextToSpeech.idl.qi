@@ -1,0 +1,12 @@
+// A test fixture: some methods of NAOqi's text to speech, as naoqi-sim serves them.
+package naoqi
+
+interface ALTextToSpeech
+  // Says a text.
+  fn say(stringToSay: str)
+  // Says a text in a language.
+  fn say(stringToSay: str, language: str)
+  fn getVolume() -> float32
+  fn setVolume(volume: float32)
+  fn getAvailableLanguages() -> Vec<str>
+end

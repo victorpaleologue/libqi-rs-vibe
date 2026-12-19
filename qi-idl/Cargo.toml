@@ -1,0 +1,17 @@
+[package]
+name = "libqi-idl-vibe"
+description = "A parser of qilang, the interface language of libqi (`.idl.qi` files): the interfaces the `qi::proxies!` macro makes typed proxies of"
+
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+version.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+# The package is `libqi-idl-vibe` on crates.io; the library is used as `qi_idl`.
+name = "qi_idl"
